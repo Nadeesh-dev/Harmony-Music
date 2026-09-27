@@ -82,8 +82,8 @@ dependencies:
   window_manager: ^0.4.2
   youtube_explode_dart:
     git:
-      url: https://github.com/anandnet/youtube_explode_dart.git
-      ref: 1d9ec9baa806705b1d859260eeb389ec28c6b024
+      url: https://github.com/Nadeesh-dev/youtube_explode_dart.git
+      ref: harmony-fix
 dev_dependencies:
 
   # The "flutter_lints" package below contains a set of recommended lints to

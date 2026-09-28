@@ -14,8 +14,8 @@ class StreamProvider {
     try {
       final res = await yt.videos.streamsClient.getManifest(
   videoId,
-  ytClients: [YoutubeApiClient.ios],
-); 
+  ytClients: [YoutubeApiClient.androidVr, YoutubeApiClient.ios],
+);  
       final audio = res.audioOnly;
       return StreamProvider(
           playable: true,

@@ -12,10 +12,7 @@ class StreamProvider {
     final yt = YoutubeExplode();
     
     try {
-      final res = await yt.videos.streamsClient.getManifest(
-  videoId,
-  ytClients: [YoutubeApiClient.androidVr, YoutubeApiClient.ios],
-);  
+      final res = await yt.videos.streamsClient.getManifest(videoId);
       final audio = res.audioOnly;
       return StreamProvider(
           playable: true,

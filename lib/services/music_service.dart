@@ -675,6 +675,23 @@ class MusicServices extends getx.GetxService {
     String? type;
 
     for (var res in results) {
+        // YouTube now sends loose results inside itemSectionRenderer,
+    // so gather them into one shelf the existing code understands
+    final flatSections = <dynamic>[];
+    final looseItems = <dynamic>[];
+    for (var r in results) {
+      if (r['itemSectionRenderer'] != null) {
+        looseItems.addAll(r['itemSectionRenderer']['contents'] ?? []);
+      } else {
+        flatSections.add(r);
+      }
+    }
+    if (looseItems.isNotEmpty) {
+      flatSections.add({
+        'musicShelfRenderer': {'contents': looseItems}
+      });
+    }
+    results = flatSections;
       String category;
             printINFO("SEARCH: section keys=${(res as Map).keys.toList()}");
       if (res['musicShelfRenderer'] != null) {

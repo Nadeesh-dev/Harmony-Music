@@ -661,6 +661,12 @@ class MusicServices extends getx.GetxService {
     results = nav(results, ['sectionListRenderer', 'contents']);
 
         printINFO("SEARCH: sections type=${results.runtimeType} len=${results is List ? results.length : null} first=${results is List && results.isNotEmpty ? (results[0] as Map).keys.toList() : null}");
+    if (results is List && results.length > 1) {
+      final s0 = jsonEncode(results[0]);
+      final s1 = jsonEncode(results[1]);
+      printINFO("SEARCH: card0=${s0.substring(0, s0.length > 600 ? 600 : s0.length)}");
+      printINFO("SEARCH: item1=${s1.substring(0, s1.length > 600 ? 600 : s1.length)}");
+    }
     if (results.length == 1 && results[0]['itemSectionRenderer'] != null) {
             printINFO("SEARCH: EXIT only itemSectionRenderer");
       return searchResults;

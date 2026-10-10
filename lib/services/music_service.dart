@@ -670,12 +670,14 @@ class MusicServices extends getx.GetxService {
 
     for (var res in results) {
       String category;
+            printINFO("SEARCH: section keys=${(res as Map).keys.toList()}");
       if (res['musicShelfRenderer'] != null) {
         dynamic itemResults = res['musicShelfRenderer']['contents'];
         String? typeFilter = filter;
         category = "mixed"; // Just a default value
         final mixedItems = parseSearchResults(itemResults,
             ['artist', 'playlist', 'song', 'video', 'station'], type, category);
+	            printINFO("SEARCH: shelf raw=${itemResults is List ? itemResults.length : itemResults.runtimeType} parsed=${mixedItems.length} filter=$filter");
         if (filter == null) {
           for (var item in mixedItems) {
             final itemType = item.runtimeType == MediaItem
@@ -733,6 +735,7 @@ class MusicServices extends getx.GetxService {
       }
     }
 
+        printINFO("SEARCH: FINAL keys=${searchResults.keys.toList()} counts=${searchResults.values.map((v) => v is List ? v.length : 0).toList()}");
     return searchResults;
   }
 

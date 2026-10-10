@@ -599,6 +599,7 @@ class MusicServices extends getx.GetxService {
     final response = (await _sendRequest("search", data)).data;
 
     if (response['contents'] == null) {
+            printINFO("SEARCH: EXIT contents null, top keys=${response is Map ? response.keys.toList() : response.runtimeType}");
       return searchResults;
     }
 
@@ -656,9 +657,12 @@ class MusicServices extends getx.GetxService {
 
     /// End Search Chips
 
+        printINFO("SEARCH: results keys=${results is Map ? results.keys.toList() : results.runtimeType}");
     results = nav(results, ['sectionListRenderer', 'contents']);
 
+        printINFO("SEARCH: sections type=${results.runtimeType} len=${results is List ? results.length : null} first=${results is List && results.isNotEmpty ? (results[0] as Map).keys.toList() : null}");
     if (results.length == 1 && results[0]['itemSectionRenderer'] != null) {
+            printINFO("SEARCH: EXIT only itemSectionRenderer");
       return searchResults;
     }
 

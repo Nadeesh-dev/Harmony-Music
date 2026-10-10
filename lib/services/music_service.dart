@@ -120,8 +120,12 @@ class MusicServices extends getx.GetxService {
               data: data);
 
       if (response.statusCode == 200) {
+	final body = response.data.toString();
+        printINFO(
+            "[$action] 200, ${body.length} chars: ${body.substring(0, body.length > 400 ? 400 : body.length)}");
         return response;
       } else {
+	printINFO("[$action] BAD STATUS ${response.statusCode}, retrying");
         return _sendRequest(action, data, additionalParams: additionalParams);
       }
     } on DioException catch (e) {

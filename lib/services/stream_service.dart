@@ -12,7 +12,26 @@ class StreamProvider {
     final yt = YoutubeExplode();
     
     try {
-      final res = await yt.videos.streamsClient.getManifest(videoId);
+            StreamManifest? res;
+      Object? lastErr;
+      final attempts = <String, List<YoutubeApiClient>?>{
+        'default': null,
+        'ios': [YoutubeApiClient.ios],
+        'androidVr': [YoutubeApiClient.androidVr],
+        'android': [YoutubeApiClient.android],
+      };
+      for (final a in attempts.entries) {
+        try {
+          res = await yt.videos.streamsClient
+              .getManifest(videoId, ytClients: a.value);
+          print("STREAM CLIENT OK: ${a.key}");
+          break;
+        } catch (e) {
+          lastErr = e;
+          print("STREAM CLIENT FAIL: ${a.key}: ${e.runtimeType}");
+        }
+      }
+      if (res == null) throw lastErr!;
       final audio = res.audioOnly;
       return StreamProvider(
           playable: true,

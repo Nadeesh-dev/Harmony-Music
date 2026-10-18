@@ -29,6 +29,7 @@ class StreamProvider {
                   size: e.size.totalBytes))
               .toList());
     } catch (e) {
+          print("STREAM FETCH FAILED: ${e.runtimeType}: $e");
       if (e is SocketException) {
         return StreamProvider(
           playable: false,

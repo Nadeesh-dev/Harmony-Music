@@ -15,6 +15,7 @@ class StreamProvider {
             StreamManifest? res;
       Object? lastErr;
       final attempts = <String, List<YoutubeApiClient>?>{
+        'visionos': [YoutubeApiClient.visionos],
         'default': null,
         'ios': [YoutubeApiClient.ios],
         'androidVr': [YoutubeApiClient.androidVr],

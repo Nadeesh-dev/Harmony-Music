@@ -80,6 +80,7 @@ class MyAudioHandler extends BaseAudioHandler with GetxServiceMixin {
       maxBufferDuration: Duration(seconds: 120),
       bufferForPlaybackDuration: Duration(milliseconds: 50),
       bufferForPlaybackAfterRebufferDuration: Duration(seconds: 2),
+                backBufferDuration: Duration(minutes: 5),
     )));
     _createCacheDir();
     _addEmptyList();

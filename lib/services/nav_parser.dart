@@ -1,6 +1,7 @@
 //navigations
 // ignore_for_file: constant_identifier_names, empty_catches
 
+import '../utils/helper.dart';
 import 'package:audio_service/audio_service.dart';
 
 import '/models/media_Item_builder.dart';
@@ -160,6 +161,8 @@ List<Map<String, dynamic>> parseMixedContent(List<dynamic> rows) {
       title = nav(results, carousel_title + ['text']);
 
       for (var result in results['contents']) {
+       // one unreadable item must not take down the whole page
+       try {
         var data = nav(result, [mtrir]);
         dynamic content;
         if (data != null) {
@@ -183,7 +186,10 @@ List<Map<String, dynamic>> parseMixedContent(List<dynamic> rows) {
           content = parseSongFlat(data);
         }
 
-        contents.add(content);
+        if (content != null) contents.add(content);
+       } catch (e) {
+         printERROR("Skipped a home item: $e");
+       }
       }
 
       items.add({'title': title, 'contents': contents});

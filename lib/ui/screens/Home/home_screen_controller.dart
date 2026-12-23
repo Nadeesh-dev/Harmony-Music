@@ -19,6 +19,7 @@ class HomeScreenController extends GetxController {
   final isContentFetched = false.obs;
   final tabIndex = 0.obs;
   final networkError = false.obs;
+  final errorDetails = ''.obs;
   final quickPicks = QuickPicks([]).obs;
   final middleContent = [].obs;
   final fixedContent = [].obs;
@@ -90,6 +91,7 @@ class HomeScreenController extends GetxController {
     String contentType = box.get("discoverContentType") ?? "QP";
 
     networkError.value = false;
+    errorDetails.value = '';
     try {
       List middleContentTemp = [];
       final homeContentListMap = await _musicServices.getHome(
@@ -151,15 +153,30 @@ class HomeScreenController extends GetxController {
       }
 
       if (quickPicks.value.songList.isEmpty) {
-        final index = homeContentListMap
+        var index = homeContentListMap
             .indexWhere((element) => element['title'] == "Quick picks");
-        final con = homeContentListMap.removeAt(index);
-        quickPicks.value = QuickPicks(List<MediaItem>.from(con["contents"]),
-            title: "Quick picks");
+        // YouTube does not always send "Quick picks", use any song shelf then
+        if (index == -1) {
+          index = homeContentListMap.indexWhere((element) =>
+              element['contents'] is List &&
+              (element['contents'] as List).whereType<MediaItem>().isNotEmpty);
+        }
+        if (index != -1) {
+          final con = homeContentListMap.removeAt(index);
+          quickPicks.value = QuickPicks(
+              (con["contents"] as List).whereType<MediaItem>().toList(),
+              title: con["title"] ?? "Quick picks");
+        }
       }
 
       middleContent.value = _setContentList(middleContentTemp);
       fixedContent.value = _setContentList(homeContentListMap);
+
+      if (quickPicks.value.songList.isEmpty &&
+          middleContent.isEmpty &&
+          fixedContent.isEmpty) {
+        throw Exception("YouTube Music returned no readable home content");
+      }
 
       isContentFetched.value = true;
 
@@ -172,6 +189,14 @@ class HomeScreenController extends GetxController {
       printERROR("Home Content not loaded due to ${r.message}");
       await Future.delayed(const Duration(seconds: 1));
       networkError.value = !silent;
+    } catch (e, stack) {
+      printERROR("Home Content not loaded due to $e\n$stack");
+      if (!silent) {
+        // shown on screen because release builds print no logs
+        errorDetails.value =
+            "$e\n${stack.toString().split('\n').take(4).join('\n')}";
+        networkError.value = true;
+      }
     }
   }
 

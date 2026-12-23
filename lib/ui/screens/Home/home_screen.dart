@@ -163,6 +163,16 @@ class Body extends StatelessWidget {
                                       const SizedBox(
                                         height: 10,
                                       ),
+                                      if (homeScreenController
+                                          .errorDetails.value.isNotEmpty)
+                                        Padding(
+                                          padding: const EdgeInsets.all(10),
+                                          child: SelectableText(
+                                            homeScreenController
+                                                .errorDetails.value,
+                                            maxLines: 8,
+                                          ),
+                                        ),
                                       Container(
                                         padding: const EdgeInsets.symmetric(
                                             horizontal: 15, vertical: 10),

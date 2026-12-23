@@ -120,9 +120,6 @@ class MusicServices extends getx.GetxService {
               data: data);
 
       if (response.statusCode == 200) {
-	final body = response.data.toString();
-        printINFO(
-            "[$action] 200, ${body.length} chars: ${body.substring(0, body.length > 400 ? 400 : body.length)}");
         return response;
       } else {
 	printINFO("[$action] BAD STATUS ${response.statusCode}, retrying");
@@ -657,16 +654,8 @@ class MusicServices extends getx.GetxService {
 
     /// End Search Chips
 
-        printINFO("SEARCH: results keys=${results is Map ? results.keys.toList() : results.runtimeType}");
     results = nav(results, ['sectionListRenderer', 'contents']);
 
-        printINFO("SEARCH: sections type=${results.runtimeType} len=${results is List ? results.length : null} first=${results is List && results.isNotEmpty ? (results[0] as Map).keys.toList() : null}");
-    if (results is List && results.length > 1) {
-      final s0 = jsonEncode(results[0]);
-      final s1 = jsonEncode(results[1]);
-      printINFO("SEARCH: card0=${s0.substring(0, s0.length > 600 ? 600 : s0.length)}");
-      printINFO("SEARCH: item1=${s1.substring(0, s1.length > 600 ? 600 : s1.length)}");
-    }
     if (results.length == 1 && results[0]['itemSectionRenderer'] != null) {
             printINFO("SEARCH: EXIT only itemSectionRenderer");
       return searchResults;
@@ -693,14 +682,12 @@ class MusicServices extends getx.GetxService {
     results = flatSections;
         for (var res in results) {
       String category;
-            printINFO("SEARCH: section keys=${(res as Map).keys.toList()}");
       if (res['musicShelfRenderer'] != null) {
         dynamic itemResults = res['musicShelfRenderer']['contents'];
         String? typeFilter = filter;
         category = "mixed"; // Just a default value
         final mixedItems = parseSearchResults(itemResults,
             ['artist', 'playlist', 'song', 'video', 'station'], type, category);
-	            printINFO("SEARCH: shelf raw=${itemResults is List ? itemResults.length : itemResults.runtimeType} parsed=${mixedItems.length} filter=$filter");
         if (filter == null) {
           for (var item in mixedItems) {
             final itemType = item.runtimeType == MediaItem
@@ -758,7 +745,6 @@ class MusicServices extends getx.GetxService {
       }
     }
 
-        printINFO("SEARCH: FINAL keys=${searchResults.keys.toList()} counts=${searchResults.values.map((v) => v is List ? v.length : 0).toList()}");
     return searchResults;
   }
 

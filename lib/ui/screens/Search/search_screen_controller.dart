@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:hive/hive.dart';
@@ -12,6 +14,9 @@ class SearchScreenController extends GetxController with ProcessLink {
   final historyQuerylist = [].obs;
   late Box<dynamic> queryBox;
   final urlPasted = false.obs;
+  Timer? _debounce;
+  // Bumped on every input change so that late replies are ignored
+  int _requestId = 0;
 
   // Desktop search bar related
   final focusNode = FocusNode();
@@ -34,12 +39,21 @@ class SearchScreenController extends GetxController with ProcessLink {
   }
 
   Future<void> onChanged(String text) async {
+    _debounce?.cancel();
+    final requestId = ++_requestId;
     if(text.contains("https://")){
       urlPasted.value = true; 
       return;
     }
     urlPasted.value = false;
-    suggestionList.value = await musicServices.getSearchSuggestion(text);
+    if (text.isEmpty) {
+      suggestionList.clear();
+      return;
+    }
+    _debounce = Timer(const Duration(milliseconds: 300), () async {
+      final suggestions = await musicServices.getSearchSuggestion(text);
+      if (requestId == _requestId) suggestionList.value = suggestions;
+    });
   }
 
   Future<void> suggestionInput(String txt) async {
@@ -65,6 +79,8 @@ class SearchScreenController extends GetxController with ProcessLink {
   }
 
   void reset() {
+    _debounce?.cancel();
+    _requestId++;
     urlPasted.value = false;
     textInputController.text = "";
     suggestionList.clear();
@@ -74,6 +90,13 @@ class SearchScreenController extends GetxController with ProcessLink {
     final index = queryBox.values.toList().indexOf(txt);
     await queryBox.deleteAt(index);
     historyQuerylist.remove(txt);
+  }
+
+  @override
+  void onClose() {
+    _debounce?.cancel();
+    _requestId++;
+    super.onClose();
   }
 
   @override

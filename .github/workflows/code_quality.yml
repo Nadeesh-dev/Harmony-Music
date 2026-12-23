@@ -1,6 +1,9 @@
 name: Code quality check
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - claude/faster-search
   pull_request:
     branches:
       - main

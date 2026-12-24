@@ -1,8 +1,6 @@
-<div align="center">
-
-# ❗**This repository is no longer maintained.**
-
-</div>
+> **This is a modified fork** of [Harmony Music](https://github.com/anandnet/Harmony-Music) by anandnet (modified December 2026).
+> It is an unofficial build, not affiliated with or supported by the original author.
+> Changes: faster search, home page fixes and local music import (Android).
 
 <img src="https://github.com/anandnet/Harmony-Music/blob/main/cover.png" width="1200" >
 
@@ -33,9 +31,10 @@ A cross platform app for music streaming made with Flutter(Android, Windows, lin
 
 
 # Download
-* Pleass choose one source for android apk. you won't be able to update from cross build apk source.
+Get the APK from this fork's [Releases](https://github.com/Nadeesh-dev/Harmony-Music/releases) page.
 
-<a href="https://github.com/anandnet/Harmony-Music/releases/latest"><img src ="https://github.com/anandnet/Harmony-Music/blob/main/don_github.png" width = "250"></a> <a href= "https://f-droid.org/packages/com.anandnet.harmonymusic"><img src = "https://github.com/anandnet/Harmony-Music/blob/main/down_fdroid.png" width = '250'></a></a> 
+* `arm64-v8a`: most phones
+* `armeabi-v7a`: older 32-bit phones
 
 # Translation
 <a href="https://hosted.weblate.org/engage/harmony-music/">

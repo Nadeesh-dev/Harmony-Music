@@ -152,7 +152,9 @@ class HomeScreenController extends GetxController {
         }
       }
 
-      if (quickPicks.value.songList.isEmpty) {
+      var foundSongShelf = false;
+      // in QP mode always take the fresh songs, not only when the list is empty
+      if (contentType == "QP" || quickPicks.value.songList.isEmpty) {
         var index = homeContentListMap
             .indexWhere((element) => element['title'] == "Quick picks");
         // YouTube does not always send "Quick picks", use any song shelf then
@@ -162,6 +164,7 @@ class HomeScreenController extends GetxController {
               (element['contents'] as List).whereType<MediaItem>().isNotEmpty);
         }
         if (index != -1) {
+          foundSongShelf = true;
           final con = homeContentListMap.removeAt(index);
           quickPicks.value = QuickPicks(
               (con["contents"] as List).whereType<MediaItem>().toList(),
@@ -171,6 +174,12 @@ class HomeScreenController extends GetxController {
 
       middleContent.value = _setContentList(middleContentTemp);
       fixedContent.value = _setContentList(homeContentListMap);
+
+      // the feed can have no song shelf at all, then use a playlist's songs
+      if (!foundSongShelf &&
+          (contentType == "QP" || quickPicks.value.songList.isEmpty)) {
+        await _loadQuickPicksFromPlaylist();
+      }
 
       if (quickPicks.value.songList.isEmpty &&
           middleContent.isEmpty &&
@@ -197,6 +206,23 @@ class HomeScreenController extends GetxController {
             "$e\n${stack.toString().split('\n').take(4).join('\n')}";
         networkError.value = true;
       }
+    }
+  }
+
+  Future<void> _loadQuickPicksFromPlaylist() async {
+    final shelves =
+        [...middleContent, ...fixedContent].whereType<PlaylistContent>();
+    if (shelves.isEmpty) return;
+    final playlist = shelves.first.playlistList.first;
+    try {
+      final data = await _musicServices.getPlaylistOrAlbumSongs(
+          playlistId: playlist.playlistId);
+      final songs = List<MediaItem>.from(data["tracks"]).take(40).toList();
+      if (songs.isNotEmpty) {
+        quickPicks.value = QuickPicks(songs, title: playlist.title);
+      }
+    } catch (e) {
+      printERROR("Quick picks not loaded from playlist due to $e");
     }
   }
 
@@ -228,10 +254,8 @@ class HomeScreenController extends GetxController {
   Future<void> changeDiscoverContent(dynamic val, {String? songId}) async {
     QuickPicks? quickPicks_;
     if (val == 'QP') {
-      final homeContentListMap = await _musicServices.getHome(limit: 3);
-      quickPicks_ = QuickPicks(
-          List<MediaItem>.from(homeContentListMap[0]["contents"]),
-          title: homeContentListMap[0]["title"]);
+      await loadContentFromNetwork(silent: true);
+      return;
     } else if (val == "TMV" || val == 'TR') {
       try {
         final charts = await _musicServices.getCharts(val);

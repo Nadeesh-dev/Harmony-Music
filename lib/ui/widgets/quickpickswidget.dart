@@ -16,6 +16,10 @@ class QuickPicksWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final PlayerController playerController = Get.find<PlayerController>();
+    if (content.songList.isEmpty) return const SizedBox.shrink();
+    // playlist names have no translation, show those as they are
+    final key = content.title.toLowerCase().removeAllWhitespace;
+    final title = key.tr == key ? content.title : key.tr;
     return SizedBox(
       height: 340,
       width: double.infinity,
@@ -25,7 +29,9 @@ class QuickPicksWidget extends StatelessWidget {
           Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                content.title.toLowerCase().removeAllWhitespace.tr,
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.titleLarge,
               )),
           const SizedBox(height: 10),

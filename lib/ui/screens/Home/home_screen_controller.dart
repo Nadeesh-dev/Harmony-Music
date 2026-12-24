@@ -235,14 +235,14 @@ class HomeScreenController extends GetxController {
       if ((content["contents"][0]).runtimeType == Playlist) {
         final tmp = PlaylistContent(
             playlistList: (content["contents"]).whereType<Playlist>().toList(),
-            title: content["title"]);
+            title: content["title"] ?? "");
         if (tmp.playlistList.length >= 2) {
           contentTemp.add(tmp);
         }
       } else if ((content["contents"][0]).runtimeType == Album) {
         final tmp = AlbumContent(
             albumList: (content["contents"]).whereType<Album>().toList(),
-            title: content["title"]);
+            title: content["title"] ?? "");
         if (tmp.albumList.length >= 2) {
           contentTemp.add(tmp);
         }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import '/services/local_import.dart';
 import 'package:flutter_lyric/lyric_ui/ui_netease.dart';
 import 'package:hive/hive.dart';
 import 'package:get/get.dart';
@@ -323,6 +324,20 @@ class PlayerController extends GetxController
   ///songs into Queue
   Future<void> pushSongToQueue(MediaItem? mediaItem,
       {String? playlistid, bool radio = false}) async {
+    // YouTube knows nothing about imported songs, queue the other imports
+    if (mediaItem != null && isLocalSongId(mediaItem.id)) {
+      final songs = Hive.box("SongDownloads")
+          .values
+          .where((song) => isLocalSongId(song['videoId']))
+          .map<MediaItem>(MediaItemBuilder.fromJson)
+          .toList();
+      final index = songs.indexWhere((song) => song.id == mediaItem.id);
+      if (index != -1) {
+        await playPlayListSong(songs, index);
+        return;
+      }
+    }
+
     /// update playing from value
     playinfrom.value = PlaylingFrom(
         type: PlaylingFromType.SELECTION,

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import '/services/local_import.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -199,6 +200,32 @@ class SettingsScreenController extends GetxController {
 
     setBox.put("exportLocationPath", pickedFolderPath);
     exportLocationPath.value = pickedFolderPath;
+  }
+
+  Future<void> importFolder() async {
+    if (!await PermissionService.getExtStoragePermission()) {
+      return;
+    }
+
+    final String? pickedFolderPath = await FilePicker.platform
+        .getDirectoryPath(dialogTitle: "Select music folder");
+    if (pickedFolderPath == '/' || pickedFolderPath == null) {
+      return;
+    }
+
+    _showMessage("Importing, please wait...");
+    try {
+      final result = await importLocalFolder(pickedFolderPath);
+      _showMessage(
+          "Imported ${result.added} songs, ${result.skipped} already there");
+    } catch (e) {
+      _showMessage("Import failed: $e");
+    }
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(Get.context!)
+        .showSnackBar(snackbar(Get.context!, message, size: SanckBarSize.BIG));
   }
 
   Future<void> setDownloadLocation() async {

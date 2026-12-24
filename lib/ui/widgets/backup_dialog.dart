@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '/services/local_import.dart';
 import 'dart:io';
 import 'dart:isolate';
 
@@ -177,6 +178,7 @@ class BackupDialogController extends GetxController {
     if (isDownloadedfilesSeclected.value) {
       List<String> downlodedSongFilePaths = Hive.box("SongDownloads")
           .values
+          .where((data) => !isLocalSongId(data['videoId']))
           .map<String>((data) => data['url'])
           .toList();
       filesToExport.addAll(downlodedSongFilePaths);

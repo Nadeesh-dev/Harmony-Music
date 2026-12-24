@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import '/services/local_import.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -50,8 +51,9 @@ class ImageWidget extends StatelessWidget {
     //                 : "";
 
     /// only valid for offline songs
-    final bool offlineAvailable =
-        song != null && (song?.extras?["url"] ?? "").contains("file");
+    final bool offlineAvailable = song != null &&
+        (isLocalSongId(song!.id) ||
+            (song?.extras?["url"] ?? "").contains("file"));
 
     return Container(
       height: size,
@@ -68,6 +70,8 @@ class ImageWidget extends StatelessWidget {
               height: size,
               width: size,
               fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) =>
+                  Image.asset("assets/icons/song.png"),
             )
           : CachedNetworkImage(
               height: size,

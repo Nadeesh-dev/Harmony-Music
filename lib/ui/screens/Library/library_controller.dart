@@ -1,4 +1,5 @@
 import 'dart:io';
+import '/services/local_import.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -116,7 +117,8 @@ class LibrarySongsController extends GetxController {
       filePath = "$cacheDir/cachedSongs/${item.id}.mp3";
     }
 
-    if (await (File(filePath)).exists()) {
+    // imported files are the user's own, only forget them
+    if (!isLocalSongId(item.id) && await (File(filePath)).exists()) {
       await (File(filePath)).delete();
     }
 

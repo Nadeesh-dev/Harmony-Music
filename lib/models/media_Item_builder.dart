@@ -18,13 +18,18 @@ class MediaItemBuilder {
       }
     }
 
+    final String? localAlbum =
+        json["videoId"].startsWith("local_") && json['album'] != null
+            ? json['album']['name']
+            : null;
+
     return MediaItem(
         id: json["videoId"],
         title: json["title"],
         duration: json['duration'] != null
             ? Duration(seconds: json['duration'])
             : toDuration(json['length']),
-        album: album != null ? album['name'] : null,
+        album: album != null ? album['name'] : localAlbum,
         artist: artistName,
         artUri: Uri.parse(Thumbnail(json["thumbnails"][0]['url']).high),
         extras: {
@@ -60,7 +65,10 @@ class MediaItemBuilder {
   static Map<String, dynamic> toJson(MediaItem mediaItem) => {
         "videoId": mediaItem.id,
         "title": mediaItem.title,
-        'album': mediaItem.extras!['album'],
+        'album': mediaItem.extras!['album'] ??
+            (mediaItem.id.startsWith("local_") && mediaItem.album != null
+                ? {'name': mediaItem.album}
+                : null),
         'artists': mediaItem.extras!['artists'],
         'length': mediaItem.extras!['length'],
         'duration': mediaItem.duration?.inSeconds,

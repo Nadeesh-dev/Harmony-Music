@@ -32,8 +32,21 @@ jobs:
       - name: Linter
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
+      - name: Set up signing key
+        env:
+          SIGNING_KEYSTORE: ${{ secrets.SIGNING_KEYSTORE }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          if [ -n "$SIGNING_KEYSTORE" ]; then
+            echo "$SIGNING_KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+            echo "KEYSTORE_PASSWORD=$SIGNING_PASSWORD" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No signing secrets, using a temporary debug key"
+          fi
+
       - name: Build APK
-        run: flutter build apk
+        run: flutter build apk --target-platform android-arm
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

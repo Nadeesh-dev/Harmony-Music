@@ -1,4 +1,5 @@
 import 'package:audio_service/audio_service.dart';
+import '/services/local_import.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:hive/hive.dart';
@@ -98,6 +99,7 @@ class SongInfoBottomSheet extends StatelessWidget {
               ),
             ),
             const Divider(),
+            if (!isLocalSongId(song.id))
             ListTile(
               visualDensity: const VisualDensity(vertical: -1),
               leading: const Icon(Icons.sensors),
@@ -245,6 +247,7 @@ class SongInfoBottomSheet extends StatelessWidget {
                     )
                   : const SizedBox.shrink(),
             ),
+            if (!isLocalSongId(song.id))
             ListTile(
               leading: const Icon(Icons.open_with),
               title: Text("openIn".tr),
@@ -295,6 +298,7 @@ class SongInfoBottomSheet extends StatelessWidget {
                   );
                 },
               ),
+            if (!isLocalSongId(song.id))
             ListTile(
               contentPadding: const EdgeInsets.only(left: 15),
               visualDensity: const VisualDensity(vertical: -1),

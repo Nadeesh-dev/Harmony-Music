@@ -1,4 +1,5 @@
 import 'dart:io';
+import '/services/local_import.dart';
 import 'dart:isolate';
 import 'dart:math';
 
@@ -294,7 +295,8 @@ class MyAudioHandler extends BaseAudioHandler with GetxServiceMixin {
     printINFO("Playing Using AudioSource.uri");
     isPlayingUsingLockCachingSource = false;
     return AudioSource.uri(
-      Uri.tryParse(url)!,
+      // plain paths need encoding, names can contain # ? %
+      url.startsWith('/') ? Uri.file(url) : Uri.tryParse(url)!,
       tag: mediaItem,
     );
   }
@@ -835,6 +837,10 @@ class MyAudioHandler extends BaseAudioHandler with GetxServiceMixin {
       final status = await PermissionService.getExtStoragePermission();
       if (status && await File(path).exists()) {
         return streamInfo;
+      }
+      if (isLocalSongId(songId)) {
+        return HMStreamingData(
+            playable: false, statusMSG: "File not found on this phone");
       }
       //in case file doesnot found in storage, song will be played online
       return checkNGetUrl(songId, offlineReplacementUrl: true);

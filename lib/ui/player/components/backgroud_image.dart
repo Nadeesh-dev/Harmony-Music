@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import '/services/local_import.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -21,8 +22,9 @@ class BackgroudImage extends StatelessWidget {
         child: playerController.currentSong.value != null
 
             /// if song is local then return image from local file
-            ? (playerController.currentSong.value!.extras!['url'] ?? '')
-                    .contains('file')
+            ? isLocalSongId(playerController.currentSong.value!.id) ||
+                    (playerController.currentSong.value!.extras!['url'] ?? '')
+                        .contains('file')
                 ? Builder(builder: (context) {
                     final imgFile = File(
                         "${Get.find<SettingsScreenController>().supportDirPath}/thumbnails/${playerController.currentSong.value!.id}.png");

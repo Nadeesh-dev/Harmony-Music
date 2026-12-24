@@ -586,6 +586,16 @@ class SettingsScreen extends StatelessWidget {
                     ),
                   if (GetPlatform.isAndroid)
                     ListTile(
+                      contentPadding: const EdgeInsets.only(left: 5, right: 10),
+                      title: const Text("Import folder"),
+                      subtitle: Text(
+                        "Add music files from your phone to Downloads",
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      onTap: () => settingsController.importFolder(),
+                    ),
+                  if (GetPlatform.isAndroid)
+                    ListTile(
                       contentPadding:
                           const EdgeInsets.only(left: 5, right: 10, top: 0),
                       title: Text("exportedFileLocation".tr),

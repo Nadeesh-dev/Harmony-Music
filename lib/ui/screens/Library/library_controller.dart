@@ -236,7 +236,26 @@ class LibraryPlaylistsController extends GetxController
         thumbnailUrl: Playlist.thumbPlaceholderUrl,
         isCloudPlaylist: false)
   ];
-  late RxList<Playlist> libraryPlaylists = RxList(initPlst);
+  static List<Playlist> get visibleInitPlst {
+    final hidden =
+        Hive.box("AppPrefs").get("hiddenPlaylists", defaultValue: []) as List;
+    return initPlst.where((p) => !hidden.contains(p.playlistId)).toList();
+  }
+
+  late RxList<Playlist> libraryPlaylists = RxList(visibleInitPlst);
+
+  /// Only hides the tile, the songs stay
+  Future<void> hideDefaultPlaylist(String playlistId) async {
+    final box = Hive.box("AppPrefs");
+    final hidden = List.from(box.get("hiddenPlaylists", defaultValue: []));
+    await box.put("hiddenPlaylists", [...hidden, playlistId]);
+    libraryPlaylists.removeWhere((p) => p.playlistId == playlistId);
+  }
+
+  Future<void> showHiddenPlaylists() async {
+    await Hive.box("AppPrefs").delete("hiddenPlaylists");
+    refreshLib();
+  }
   final isContentFetched = false.obs;
   final creationInProgress = false.obs;
   final textInputController = TextEditingController();
@@ -257,7 +276,7 @@ class LibraryPlaylistsController extends GetxController
   void refreshLib() async {
     final box = await Hive.openBox("LibraryPlaylists");
     libraryPlaylists.value = [
-      ...initPlst,
+      ...visibleInitPlst,
       ...(box.values
           .map<Playlist?>((item) => Playlist.fromJson(item))
           .whereType<Playlist>()
@@ -431,9 +450,10 @@ class LibraryPlaylistsController extends GetxController
 
   void onSort(SortType sortType, bool isAscending) {
     final playlists = libraryPlaylists.toList();
-    playlists.removeRange(0, 4);
+    final builtInIds = initPlst.map((p) => p.playlistId).toSet();
+    playlists.removeWhere((p) => builtInIds.contains(p.playlistId));
     sortPlayLists(playlists, sortType, isAscending);
-    playlists.insertAll(0, initPlst);
+    playlists.insertAll(0, visibleInitPlst);
     libraryPlaylists.value = playlists;
   }
 

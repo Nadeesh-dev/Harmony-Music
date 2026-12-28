@@ -291,7 +291,7 @@ class PlayerController extends GetxController
 
   Future<void> _restorePrevSession() async {
     final restrorePrevSessionEnabled =
-        Hive.box("AppPrefs").get("restrorePlaybackSession") ?? false;
+        Hive.box("AppPrefs").get("restrorePlaybackSession") ?? true;
     if (restrorePrevSessionEnabled) {
       final prevSessionData = await Hive.openBox("prevSessionData");
       if (prevSessionData.keys.isNotEmpty) {
@@ -300,8 +300,11 @@ class PlayerController extends GetxController
             .toList();
         final int currentIndex = prevSessionData.get("index");
         final int position = prevSessionData.get("position");
-        prevSessionData.close();
+        final shuffleOrder = prevSessionData.get("shuffleOrder") ?? [];
+        final int shuffleIndex = prevSessionData.get("shuffleIndex") ?? 0;
         await _audioHandler.addQueueItems(songList);
+        await _audioHandler.customAction(
+            "restoreShuffle", {"order": shuffleOrder, "index": shuffleIndex});
         _playerPanelCheck(restoreSession: true);
         await _audioHandler.customAction("playByIndex", {
           "index": currentIndex,

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import '/services/local_import.dart';
 import 'dart:isolate';
@@ -98,6 +99,9 @@ class MyAudioHandler extends BaseAudioHandler with GetxServiceMixin {
     loudnessNormalizationEnabled =
         appPrefsBox.get("loudnessNormalizationEnabled") ?? false;
     _listenForDurationChanges();
+    Timer.periodic(const Duration(seconds: 15), (_) {
+      if (_player.playing) saveSessionData();
+    });
     if (GetPlatform.isAndroid) {
       _listenSessionIdStream();
     }
@@ -252,11 +256,12 @@ class MyAudioHandler extends BaseAudioHandler with GetxServiceMixin {
       final mediaItemsIds = mediaItems.toList().map((item) => item.id).toList();
       final notPlayedshuffledQueue = shuffledQueue.isNotEmpty
           ? shuffledQueue.toList().sublist(currentShuffleIndex + 1)
-          : shuffledQueue;
+          : <String>[];
+      final start = shuffledQueue.isEmpty ? 0 : currentShuffleIndex + 1;
       notPlayedshuffledQueue.addAll(mediaItemsIds);
       notPlayedshuffledQueue.shuffle();
       shuffledQueue.replaceRange(
-          currentShuffleIndex, shuffledQueue.length, notPlayedshuffledQueue);
+          start, shuffledQueue.length, notPlayedshuffledQueue);
     }
   }
 
@@ -348,7 +353,10 @@ class MyAudioHandler extends BaseAudioHandler with GetxServiceMixin {
   }
 
   @override
-  Future<void> pause() => _player.pause();
+  Future<void> pause() async {
+    await _player.pause();
+    await saveSessionData();
+  }
 
   @override
   Future<void> seek(Duration position) => _player.seek(position);
@@ -362,7 +370,6 @@ class MyAudioHandler extends BaseAudioHandler with GetxServiceMixin {
   int _getNextSongIndex() {
     if (shuffleModeEnabled) {
       if (currentShuffleIndex + 1 >= shuffledQueue.length) {
-        shuffledQueue.shuffle();
         currentShuffleIndex = 0;
       } else {
         currentShuffleIndex += 1;
@@ -383,7 +390,6 @@ class MyAudioHandler extends BaseAudioHandler with GetxServiceMixin {
   int _getPrevSongIndex() {
     if (shuffleModeEnabled) {
       if (currentShuffleIndex - 1 < 0) {
-        shuffledQueue.shuffle();
         currentShuffleIndex = shuffledQueue.length - 1;
       } else {
         currentShuffleIndex -= 1;
@@ -458,6 +464,12 @@ class MyAudioHandler extends BaseAudioHandler with GetxServiceMixin {
         currentIndex = songIndex;
         final isNewUrlReq = extras['newUrl'] ?? false;
         final currentSong = queue.value[currentIndex];
+        if (shuffleModeEnabled &&
+            (currentShuffleIndex >= shuffledQueue.length ||
+                shuffledQueue[currentShuffleIndex] != currentSong.id)) {
+          final place = shuffledQueue.indexOf(currentSong.id);
+          if (place != -1) currentShuffleIndex = place;
+        }
         final futureStreamInfo =
             checkNGetUrl(currentSong.id, generateNewUrl: isNewUrlReq);
         final bool restoreSession = extras['restoreSession'] ?? false;
@@ -652,6 +664,16 @@ class MyAudioHandler extends BaseAudioHandler with GetxServiceMixin {
         EqualizerService.openEqualizer(_player.androidAudioSessionId!);
         break;
 
+      case 'restoreShuffle':
+        final order = List<String>.from(extras!['order']);
+        if (shuffleModeEnabled && order.length == queue.value.length) {
+          shuffledQueue
+            ..clear()
+            ..addAll(order);
+          currentShuffleIndex = extras['index'];
+        }
+        break;
+
       case 'saveSession':
         await saveSessionData();
         break;
@@ -724,10 +746,13 @@ class MyAudioHandler extends BaseAudioHandler with GetxServiceMixin {
       final currIndex = currentIndex ?? 0;
       final position = _player.position.inMilliseconds;
       final prevSessionData = await Hive.openBox("prevSessionData");
-      await prevSessionData.clear();
-      await prevSessionData.putAll(
-          {"queue": queueData, "position": position, "index": currIndex});
-      await prevSessionData.close();
+      await prevSessionData.putAll({
+        "queue": queueData,
+        "position": position,
+        "index": currIndex,
+        "shuffleOrder": shuffledQueue.toList(),
+        "shuffleIndex": currentShuffleIndex,
+      });
       printINFO("Saved session data");
     }
   }

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../navigator.dart';
-import '../screens/Library/library_controller.dart';
 import 'image_widget.dart';
 
 class ContentListItem extends StatelessWidget {
@@ -16,33 +15,7 @@ class ContentListItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isAlbum = content.runtimeType.toString() == "Album";
-    final isBuiltIn = isLibraryItem &&
-        !isAlbum &&
-        LibraryPlaylistsController.initPlst
-            .any((p) => p.playlistId == content.playlistId);
     return InkWell(
-      onLongPress: isBuiltIn
-          ? () => showDialog(
-                context: context,
-                builder: (dialogContext) => AlertDialog(
-                  title: Text("Hide ${content.title}?"),
-                  content: const Text(
-                      "Songs are not deleted. You can bring it back in Settings."),
-                  actions: [
-                    TextButton(
-                        onPressed: () => Navigator.of(dialogContext).pop(),
-                        child: const Text("Cancel")),
-                    TextButton(
-                        onPressed: () {
-                          Get.find<LibraryPlaylistsController>()
-                              .hideDefaultPlaylist(content.playlistId);
-                          Navigator.of(dialogContext).pop();
-                        },
-                        child: const Text("Hide")),
-                  ],
-                ),
-              )
-          : null,
       splashColor: Colors.transparent,
       highlightColor: Colors.transparent,
       onTap: () {

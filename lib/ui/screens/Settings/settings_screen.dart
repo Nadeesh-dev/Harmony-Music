@@ -421,20 +421,6 @@ class SettingsScreen extends StatelessWidget {
                                 settingsController.toggleKeepScreenAwake),
                       )),
                   ListTile(
-                    contentPadding: const EdgeInsets.only(left: 5, right: 10),
-                    title: const Text("Show hidden playlists"),
-                    subtitle: Text("Bring back hidden built-in playlists",
-                        style: Theme.of(context).textTheme.bodyMedium),
-                    onTap: () async {
-                      await Get.find<LibraryPlaylistsController>()
-                          .showHiddenPlaylists();
-                      if (!context.mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(snackbar(
-                          context, "Playlists restored",
-                          size: SanckBarSize.MEDIUM));
-                    },
-                  ),
-                  ListTile(
                       contentPadding: const EdgeInsets.only(left: 5, right: 10),
                       title: Text("restoreLastPlaybackSession".tr),
                       subtitle: Text("restoreLastPlaybackSessionDes".tr,

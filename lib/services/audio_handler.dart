@@ -93,7 +93,7 @@ class MyAudioHandler extends BaseAudioHandler with GetxServiceMixin {
     _player
         .setSkipSilenceEnabled(appPrefsBox.get("skipSilenceEnabled") ?? false);
     loopModeEnabled = appPrefsBox.get("isLoopModeEnabled") ?? false;
-    shuffleModeEnabled = appPrefsBox.get("isShuffleModeEnabled") ?? false;
+    shuffleModeEnabled = false;
     queueLoopModeEnabled =
         Hive.box("AppPrefs").get("queueLoopModeEnabled") ?? false;
     loudnessNormalizationEnabled =
@@ -256,12 +256,11 @@ class MyAudioHandler extends BaseAudioHandler with GetxServiceMixin {
       final mediaItemsIds = mediaItems.toList().map((item) => item.id).toList();
       final notPlayedshuffledQueue = shuffledQueue.isNotEmpty
           ? shuffledQueue.toList().sublist(currentShuffleIndex + 1)
-          : <String>[];
-      final start = shuffledQueue.isEmpty ? 0 : currentShuffleIndex + 1;
+          : shuffledQueue;
       notPlayedshuffledQueue.addAll(mediaItemsIds);
       notPlayedshuffledQueue.shuffle();
       shuffledQueue.replaceRange(
-          start, shuffledQueue.length, notPlayedshuffledQueue);
+          currentShuffleIndex, shuffledQueue.length, notPlayedshuffledQueue);
     }
   }
 
@@ -370,6 +369,7 @@ class MyAudioHandler extends BaseAudioHandler with GetxServiceMixin {
   int _getNextSongIndex() {
     if (shuffleModeEnabled) {
       if (currentShuffleIndex + 1 >= shuffledQueue.length) {
+        shuffledQueue.shuffle();
         currentShuffleIndex = 0;
       } else {
         currentShuffleIndex += 1;
@@ -390,6 +390,7 @@ class MyAudioHandler extends BaseAudioHandler with GetxServiceMixin {
   int _getPrevSongIndex() {
     if (shuffleModeEnabled) {
       if (currentShuffleIndex - 1 < 0) {
+        shuffledQueue.shuffle();
         currentShuffleIndex = shuffledQueue.length - 1;
       } else {
         currentShuffleIndex -= 1;
@@ -464,12 +465,6 @@ class MyAudioHandler extends BaseAudioHandler with GetxServiceMixin {
         currentIndex = songIndex;
         final isNewUrlReq = extras['newUrl'] ?? false;
         final currentSong = queue.value[currentIndex];
-        if (shuffleModeEnabled &&
-            (currentShuffleIndex >= shuffledQueue.length ||
-                shuffledQueue[currentShuffleIndex] != currentSong.id)) {
-          final place = shuffledQueue.indexOf(currentSong.id);
-          if (place != -1) currentShuffleIndex = place;
-        }
         final futureStreamInfo =
             checkNGetUrl(currentSong.id, generateNewUrl: isNewUrlReq);
         final bool restoreSession = extras['restoreSession'] ?? false;
@@ -664,16 +659,6 @@ class MyAudioHandler extends BaseAudioHandler with GetxServiceMixin {
         EqualizerService.openEqualizer(_player.androidAudioSessionId!);
         break;
 
-      case 'restoreShuffle':
-        final order = List<String>.from(extras!['order']);
-        if (shuffleModeEnabled && order.length == queue.value.length) {
-          shuffledQueue
-            ..clear()
-            ..addAll(order);
-          currentShuffleIndex = extras['index'];
-        }
-        break;
-
       case 'saveSession':
         await saveSessionData();
         break;
@@ -750,8 +735,6 @@ class MyAudioHandler extends BaseAudioHandler with GetxServiceMixin {
         "queue": queueData,
         "position": position,
         "index": currIndex,
-        "shuffleOrder": shuffledQueue.toList(),
-        "shuffleIndex": currentShuffleIndex,
       });
       printINFO("Saved session data");
     }

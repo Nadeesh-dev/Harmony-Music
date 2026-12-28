@@ -110,7 +110,7 @@ class PlayerController extends GetxController
     _setInitLyricsMode();
     final appPrefs = Hive.box("AppPrefs");
     isLoopModeEnabled.value = appPrefs.get("isLoopModeEnabled") ?? false;
-    isShuffleModeEnabled.value = appPrefs.get("isShuffleModeEnabled") ?? false;
+    isShuffleModeEnabled.value = false;
     isQueueLoopModeEnabled.value =
         appPrefs.get("queueLoopModeEnabled") ?? false;
 
@@ -300,11 +300,7 @@ class PlayerController extends GetxController
             .toList();
         final int currentIndex = prevSessionData.get("index");
         final int position = prevSessionData.get("position");
-        final shuffleOrder = prevSessionData.get("shuffleOrder") ?? [];
-        final int shuffleIndex = prevSessionData.get("shuffleIndex") ?? 0;
         await _audioHandler.addQueueItems(songList);
-        await _audioHandler.customAction(
-            "restoreShuffle", {"order": shuffleOrder, "index": shuffleIndex});
         _playerPanelCheck(restoreSession: true);
         await _audioHandler.customAction("playByIndex", {
           "index": currentIndex,
@@ -550,20 +546,8 @@ class PlayerController extends GetxController
     _audioHandler.customAction("shuffleQueue");
   }
 
-  Future<void> toggleShuffleMode() async {
-    final shuffleModeEnabled = isShuffleModeEnabled.value;
-    shuffleModeEnabled
-        ? _audioHandler.setShuffleMode(AudioServiceShuffleMode.none)
-        : _audioHandler.setShuffleMode(AudioServiceShuffleMode.all);
-    isShuffleModeEnabled.value = !shuffleModeEnabled;
-    await Hive.box("AppPrefs").put("isShuffleModeEnabled", !shuffleModeEnabled);
-    // restrict queue loop mode when shuffle mode is enabled
-    if (isShuffleModeEnabled.isTrue && isQueueLoopModeEnabled.isFalse) {
-      isQueueLoopModeEnabled.value = true;
-    } else if (isShuffleModeEnabled.isFalse) {
-      isQueueLoopModeEnabled.value =
-          Hive.box("AppPrefs").get("queueLoopModeEnabled", defaultValue: false);
-    }
+  void toggleShuffleMode() {
+    shuffleQueue();
   }
 
   void onReorder(int oldIndex, int newIndex) {

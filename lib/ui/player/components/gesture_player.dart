@@ -206,22 +206,8 @@ class GesturePlayer extends StatelessWidget {
                                           horizontal: -4, vertical: -4),
                                       onPressed:
                                           playerController.toggleShuffleMode,
-                                      icon: Obx(
-                                        () => Icon(
-                                          Ionicons.shuffle,
-                                          color: playerController
-                                                  .isShuffleModeEnabled.value
-                                              ? Theme.of(context)
-                                                  .textTheme
-                                                  .titleLarge!
-                                                  .color
-                                              : Theme.of(context)
-                                                  .textTheme
-                                                  .titleLarge!
-                                                  .color!
-                                                  .withOpacity(0.2),
-                                        ),
-                                      ),
+                                      icon: Icon(Ionicons.shuffle,
+                          color: Theme.of(context).textTheme.titleLarge!.color),
                                     ),
                                   ],
                                 )

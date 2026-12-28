@@ -541,8 +541,11 @@ class MusicServices extends getx.GetxService {
     final response = (await _sendRequest("player", data)).data;
     final category =
         nav(response, ["microformat", "microformatDataRenderer", "category"]);
+    // YouTube sometimes sends no video details, then just try to play it
+    final details = response["videoDetails"];
     if (category == "Music" ||
-        (response["videoDetails"]).containsKey("musicVideoType")) {
+        details == null ||
+        details.containsKey("musicVideoType")) {
       final list = await getWatchPlaylist(videoId: songId);
       return [true, list['tracks']];
     }

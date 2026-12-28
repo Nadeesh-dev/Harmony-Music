@@ -29,6 +29,10 @@ class AppLinksController extends GetxController with ProcessLink {
     // Check initial link if app was in cold state (terminated)
     final appLink = await _appLinks.getInitialAppLink();
     if (appLink != null) {
+      final player = Get.find<PlayerController>();
+      while (Get.context == null || !player.playerPanelController.isAttached) {
+        await Future.delayed(const Duration(milliseconds: 200));
+      }
       await filterLinks(appLink);
     }
 
@@ -61,6 +65,7 @@ mixin ProcessLink {
         uri.host == "youtu.be" ||
         uri.host == "www.youtube.com" ||
         uri.host == "m.youtube.com") {
+      if (uri.pathSegments.isEmpty) return;
       printINFO(
           "pathsegmet: ${uri.pathSegments} params:${uri.queryParameters}");
       if (uri.pathSegments[0] == "playlist" &&
@@ -112,7 +117,12 @@ mixin ProcessLink {
               strokeWidth: 5,
             )),
         barrierDismissible: false);
-    final result = await Get.find<MusicServices>().getSongWithId(songId);
+    List result = [false, null];
+    try {
+      result = await Get.find<MusicServices>().getSongWithId(songId);
+    } catch (e) {
+      printERROR("Could not open link: $e");
+    }
     Navigator.of(Get.context!).pop();
     if (result[0]) {
       Get.find<PlayerController>().playPlayListSong(List.from(result[1]), 0,

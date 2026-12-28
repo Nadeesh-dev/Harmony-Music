@@ -72,7 +72,7 @@ class SearchScreen extends StatelessWidget {
                       onChanged: searchScreenController.onChanged,
                       onSubmitted: (val) {
                         if (val.contains("https://")) {
-                          searchScreenController.filterLinks(Uri.parse(val));
+                          searchScreenController.filterLinks(_linkIn(val));
                           searchScreenController.reset();
                           return;
                         }
@@ -112,7 +112,7 @@ class SearchScreen extends StatelessWidget {
                                     InkWell(
                                       onTap: () {
                                         searchScreenController.filterLinks(
-                                            Uri.parse(searchScreenController
+                                            _linkIn(searchScreenController
                                                 .textInputController.text));
                                         searchScreenController.reset();
                                       },
@@ -150,3 +150,6 @@ class SearchScreen extends StatelessWidget {
     );
   }
 }
+
+Uri _linkIn(String text) =>
+    Uri.parse(RegExp(r"https?://\S+").firstMatch(text)?.group(0) ?? text.trim());

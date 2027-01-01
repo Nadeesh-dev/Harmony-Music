@@ -53,6 +53,8 @@ class MyAudioHandler extends BaseAudioHandler with GetxServiceMixin {
   late MediaLibrary _mediaLibrary;
   // ignore: prefer_typing_uninitialized_variables
   dynamic currentIndex;
+  // bumped for every song load, so that only the newest one gets played
+  int _loadId = 0;
   int currentShuffleIndex = 0;
   late String? currentSongUrl;
   bool isPlayingUsingLockCachingSource = false;
@@ -461,6 +463,7 @@ class MyAudioHandler extends BaseAudioHandler with GetxServiceMixin {
         break;
 
       case 'playByIndex':
+        final loadId = ++_loadId;
         final songIndex = extras!['index'];
         currentIndex = songIndex;
         final isNewUrlReq = extras['newUrl'] ?? false;
@@ -477,7 +480,7 @@ class MyAudioHandler extends BaseAudioHandler with GetxServiceMixin {
 
         mediaItem.add(currentSong);
         final streamInfo = await futureStreamInfo;
-        if (songIndex != currentIndex) {
+        if (loadId != _loadId) {
           return;
         } else if (!streamInfo.playable) {
           currentSongUrl = null;
@@ -552,6 +555,7 @@ class MyAudioHandler extends BaseAudioHandler with GetxServiceMixin {
         break;
 
       case 'setSourceNPlay':
+        final loadId = ++_loadId;
         final currMed = (extras!['mediaItem'] as MediaItem);
         final futureStreamInfo = checkNGetUrl(currMed.id);
         isSongLoading = true;
@@ -560,6 +564,8 @@ class MyAudioHandler extends BaseAudioHandler with GetxServiceMixin {
         mediaItem.add(currMed);
         queue.add([currMed]);
         final streamInfo = (await futureStreamInfo);
+        // a newer song was picked while this one was loading
+        if (loadId != _loadId) return;
         if (!streamInfo.playable) {
           currentSongUrl = null;
           isSongLoading = false;

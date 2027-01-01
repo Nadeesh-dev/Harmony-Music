@@ -46,7 +46,7 @@ jobs:
           fi
 
       - name: Build APK
-        run: flutter build apk --split-per-abi
+        run: flutter build apk --split-per-abi --target-platform android-arm,android-arm64
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

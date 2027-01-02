@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '/ui/screens/Settings/settings_screen_controller.dart';
+import '/ui/player/player_controller.dart';
 import '/ui/widgets/piped_sync_widget.dart';
 import '../../widgets/create_playlist_dialog.dart';
 import 'library.dart';
@@ -50,23 +51,30 @@ class CombinedLibrary extends StatelessWidget {
             ),
           ),
         ],
-        bottom: TabBar(
-          isScrollable: true,
-          splashFactory: NoSplash.splashFactory,
-          controller: tabCon.tabController,
-          tabs: [
-            Tab(text: "songs".tr),
-            Tab(text: "playlists".tr),
-            Tab(text: "albums".tr),
-            Tab(text: "artists".tr),
-          ],
-        ),
         title: Padding(
           padding: const EdgeInsets.only(top: 60.0, left: 5),
           child:
               Text('library'.tr, style: Theme.of(context).textTheme.titleLarge),
         ),
       ),
+      // tabs sit just above the mini player, within thumb reach
+      bottomNavigationBar: Obx(() => Padding(
+            padding: EdgeInsets.only(
+                bottom: Get.find<PlayerController>().playerPanelMinHeight.value),
+            child: Material(
+              color: Theme.of(context).canvasColor,
+              child: TabBar(
+                splashFactory: NoSplash.splashFactory,
+                controller: tabCon.tabController,
+                tabs: [
+                  Tab(text: "songs".tr),
+                  Tab(text: "playlists".tr),
+                  Tab(text: "albums".tr),
+                  Tab(text: "artists".tr),
+                ],
+              ),
+            ),
+          )),
       body: TabBarView(
         controller: tabCon.tabController,
         children: const [

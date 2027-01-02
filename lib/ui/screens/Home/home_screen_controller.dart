@@ -20,6 +20,8 @@ class HomeScreenController extends GetxController {
   final tabIndex = 0.obs;
   final networkError = false.obs;
   final errorDetails = ''.obs;
+  // YouTube rows stay folded when there is own music to show
+  final showYoutube = false.obs;
   final quickPicks = QuickPicks([]).obs;
   final middleContent = [].obs;
   final fixedContent = [].obs;

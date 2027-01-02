@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:hive/hive.dart';
 
 import '../Search/components/desktop_search_bar.dart';
 import '/ui/screens/Search/search_screen_controller.dart';
@@ -14,6 +15,7 @@ import '/ui/widgets/create_playlist_dialog.dart';
 import '../../navigator.dart';
 import '../../widgets/content_list_widget.dart';
 import '../../widgets/quickpickswidget.dart';
+import '../../widgets/your_music_section.dart';
 import '../../widgets/shimmer_widgets/home_shimmer.dart';
 import 'home_screen_controller.dart';
 import '../Settings/settings_screen.dart';
@@ -137,7 +139,8 @@ class Body extends StatelessWidget {
                 }
               },
               child: Obx(
-                () => homeScreenController.networkError.isTrue
+                () => homeScreenController.networkError.isTrue &&
+                        Hive.box("SongDownloads").isEmpty
                     ? SizedBox(
                         height: MediaQuery.of(context).size.height - 180,
                         child: Column(
@@ -205,26 +208,58 @@ class Body extends StatelessWidget {
                     : Obx(() {
                         // dispose all detachached scroll controllers
                         homeScreenController.disposeDetachedScrollControllers();
-                        final items = homeScreenController
-                                .isContentFetched.value
-                            ? [
-                                Obx(() {
-                                  final scrollController = ScrollController();
-                                  homeScreenController.contentScrollControllers
-                                      .add(scrollController);
-                                  return QuickPicksWidget(
-                                      content:
-                                          homeScreenController.quickPicks.value,
-                                      scrollController: scrollController);
-                                }),
-                                ...getWidgetList(
-                                    homeScreenController.middleContent,
-                                    homeScreenController),
-                                ...getWidgetList(
-                                    homeScreenController.fixedContent,
-                                    homeScreenController)
+                        final hasOwnSongs =
+                            Hive.box("SongDownloads").isNotEmpty;
+                        final expanded =
+                            homeScreenController.showYoutube.value ||
+                                !hasOwnSongs;
+                        final youtubeItems = homeScreenController
+                                .networkError.isTrue
+                            ? <Widget>[
+                                ListTile(
+                                  title: Text("networkError1".tr),
+                                  subtitle: Text("retry".tr),
+                                  onTap: () => homeScreenController
+                                      .loadContentFromNetwork(),
+                                )
                               ]
-                            : [const HomeShimmer()];
+                            : homeScreenController.isContentFetched.value
+                                ? <Widget>[
+                                    Obx(() {
+                                      final scrollController =
+                                          ScrollController();
+                                      homeScreenController
+                                          .contentScrollControllers
+                                          .add(scrollController);
+                                      return QuickPicksWidget(
+                                          content: homeScreenController
+                                              .quickPicks.value,
+                                          scrollController: scrollController);
+                                    }),
+                                    ...getWidgetList(
+                                        homeScreenController.middleContent,
+                                        homeScreenController),
+                                    ...getWidgetList(
+                                        homeScreenController.fixedContent,
+                                        homeScreenController)
+                                  ]
+                                : <Widget>[const HomeShimmer()];
+                        final items = <Widget>[
+                          const YourMusicSection(),
+                          if (hasOwnSongs)
+                            ListTile(
+                              contentPadding: const EdgeInsets.only(right: 20),
+                              title: Text("YouTube picks",
+                                  style:
+                                      Theme.of(context).textTheme.titleLarge),
+                              trailing: Icon(expanded
+                                  ? Icons.expand_less
+                                  : Icons.expand_more),
+                              onTap: () => homeScreenController.showYoutube
+                                  .toggle(),
+                            ),
+                          if (expanded) ...youtubeItems,
+                        ];
                         return ListView.builder(
                           padding:
                               EdgeInsets.only(bottom: 200, top: topPadding),

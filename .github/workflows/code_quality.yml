@@ -48,8 +48,14 @@ jobs:
       - name: Build APK
         run: flutter build apk --split-per-abi --target-platform android-arm,android-arm64
 
-      - name: Upload APK
+      - name: Upload apk-arm32
         uses: actions/upload-artifact@v4
         with:
-          name: apk-release
-          path: build/app/outputs/flutter-apk/app-*-release.apk
+          name: apk-arm32
+          path: build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+
+      - name: Upload apk-arm64
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-arm64
+          path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
